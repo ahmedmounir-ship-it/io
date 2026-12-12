@@ -64,6 +64,8 @@ def replay(d, ts):
     return get
 
 t.replay = replay
+normal = t.make_trade
+t.make_trade = lambda r, side: normal(r, "SHORT" if side == "LONG" else "LONG")  # opposite
 s.share = lambda data, ts, n: sum(float(x[2]) - float(x[1]) for x in upto(data, ts, n))
 
 def part(d, begin, end, warm=300):  # one slice, with warm-up hours before it
@@ -81,7 +83,7 @@ def main():
     for i in range(4):
         a = year + i * quarter
         periods.append((f"Quarter from {date.fromtimestamp(a / 1000)}", a, a + quarter))
-    out = []
+    out = ["OPPOSITE SIGNALS"]
     for label, a, z in periods:
         x = part(d, a, z)
         move = float(upto(x[b.PERP], z, 1)[0][4]) / float(upto(x[b.PERP], a, 1)[0][4]) - 1
